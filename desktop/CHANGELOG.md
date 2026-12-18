@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/GenilsonOliveira/DreamDesign/compare/desktop-v0.17.1...desktop-v0.18.0) (2026-12-18)
+
+
+### Features
+
+* dream design, a fork of doop with photocraft's image engine ([1f1a399](https://github.com/GenilsonOliveira/DreamDesign/commit/1f1a39917a759e72c6a84083099bae7a6bf70182))
+
 ## [0.17.1](https://github.com/doop-design/doop/compare/desktop-v0.17.0...desktop-v0.17.1) (2026-12-14)
 
 
