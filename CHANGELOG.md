@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/GenilsonOliveira/DreamDesign/compare/v0.19.0...v0.20.0) (2026-12-18)
+
+
+### Features
+
+* dream design, a fork of doop with photocraft's image engine ([1f1a399](https://github.com/GenilsonOliveira/DreamDesign/commit/1f1a39917a759e72c6a84083099bae7a6bf70182))
+
 ## [0.19.0](https://github.com/doop-design/doop/compare/v0.18.0...v0.19.0) (2026-12-13)
 
 
