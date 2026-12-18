@@ -1356,9 +1356,9 @@ describe.skipIf(!findBrowserPath())('components in the editor', { timeout: 60_00
       const instanceRow = (name: string) =>
         page.waitForFunction(
           (selector, value) =>
-            [...document.querySelectorAll<HTMLElement>(selector)].findLast(
-              (el) => el.querySelector('[data-component-icon="instance"]') && el.textContent?.includes(value),
-            )!,
+            [...document.querySelectorAll<HTMLElement>(selector)]
+              .reverse()
+              .find((el) => el.querySelector('[data-component-icon="instance"]') && el.textContent?.includes(value))!,
           { timeout: 8000 },
           layer,
           name,
