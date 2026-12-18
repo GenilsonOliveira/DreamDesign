@@ -54,8 +54,10 @@
     "puppeteer",
     // run by path from node_modules: the Claude extension bundles it (scripts/build-claude-extension.mjs)
     "mcp-remote",
-    // run by .husky/pre-commit as `bunx lint-staged`, which knip does not read
+    // run by .husky/pre-commit as `bunx lint-staged`; knip sees the hook on Linux but not on Windows
     "lint-staged",
+    // the native TypeScript compiler `bun check` runs; knip finds it on Windows but not on Linux
+    "@typescript/native",
   ],
   "ignoreBinaries": [
     "gs", // optional Ghostscript print preflight
