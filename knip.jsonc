@@ -54,6 +54,8 @@
     "puppeteer",
     // run by path from node_modules: the Claude extension bundles it (scripts/build-claude-extension.mjs)
     "mcp-remote",
+    // run by .husky/pre-commit as `bunx lint-staged`, which knip does not read
+    "lint-staged",
   ],
   "ignoreBinaries": [
     "gs", // optional Ghostscript print preflight

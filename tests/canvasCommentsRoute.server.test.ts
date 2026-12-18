@@ -454,7 +454,12 @@ describe('@mentioning a person', () => {
     const fan = await new Client(server).signUp('fan@test.dev', 'Dream Design Fan')
     expect((await owner.post(`/api/canvases/${canvasId}/members`, { email: 'fan@test.dev' })).status).toBe(200)
     /* with no resident tasks left, an agent mention would be refused */
-    const res = await owner.post(`/api/canvases/${canvasId}/comments`, { pageId, x: 1, y: 1, text: '@Dream Fan hi' })
+    const res = await owner.post(`/api/canvases/${canvasId}/comments`, {
+      pageId,
+      x: 1,
+      y: 1,
+      text: '@Dream Design Fan hi',
+    })
     const comment = await res.json()
     expect(res.status, JSON.stringify(comment)).toBe(200)
     expect(comment.forAgent).toBeUndefined()

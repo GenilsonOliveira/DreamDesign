@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "doop",
-  "display_name": "Doop",
+  "display_name": "Dream Design",
   "version": "0.1.0",
   "description": "Design with Claude on a shared canvas. Create, edit and review designs together in real time.",
   "author": { "name": "Doop", "url": "https://doop.design" },
@@ -24,15 +24,15 @@
         "--auth-timeout",
         "300",
         "--static-oauth-client-metadata",
-        "{\"client_name\":\"Doop for Claude Desktop\",\"client_uri\":\"https://doop.design\"}"
+        "{\"client_name\":\"Dream Design for Claude Desktop\",\"client_uri\":\"https://doop.design\"}"
       ]
     }
   },
   "user_config": {
     "server_url": {
       "type": "string",
-      "title": "Doop server URL",
-      "description": "Keep this for Doop Cloud. For self-hosting, use your Doop server's URL followed by /mcp. HTTPS is required except on localhost.",
+      "title": "Dream Design server URL",
+      "description": "Use your Dream Design server's URL followed by /mcp. HTTPS is required except on localhost.",
       "default": "https://doop.design/mcp",
       "required": true
     }

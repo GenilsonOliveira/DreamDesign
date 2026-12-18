@@ -1018,8 +1018,9 @@ describe.skipIf(!findBrowserPath())('components in the editor', { timeout: 60_00
     await (await page.waitForSelector(`[data-row-key="${frameId}"]`))!.click()
     const icons = `[data-row-key^="${frameId}|"] [data-component-icon="instance"]`
     await page.waitForSelector(icons)
+    /* the instances in markup order: Layers lists them front first, the last in the markup on top */
     const pick = (index: number) =>
-      page.$$eval(icons, (els, i) => els[i]!.closest<HTMLElement>('[data-row-key]')!.click(), index)
+      page.$$eval(icons, (els, i) => els[els.length - 1 - i]!.closest<HTMLElement>('[data-row-key]')!.click(), index)
     const command = () => page.waitForResponse((r) => r.ok() && r.url().endsWith('/component-property'))
     const color = async (label: string, final: 'black' | 'white') => {
       await (await page.waitForSelector(`button[aria-label="Pick ${label}"]`))!.click()
@@ -1351,10 +1352,11 @@ describe.skipIf(!findBrowserPath())('components in the editor', { timeout: 60_00
       const reset = (name: string) => editAndWait(() => resetButton(name).click())
       // Use the actual nested Layers row. Parent and child both bind "label".
       const layer = `[data-row-key^="${frameId}|"]`
+      /* the first match in markup order: Layers lists rows front first, so that is the last row */
       const instanceRow = (name: string) =>
         page.waitForFunction(
           (selector, value) =>
-            [...document.querySelectorAll<HTMLElement>(selector)].find(
+            [...document.querySelectorAll<HTMLElement>(selector)].findLast(
               (el) => el.querySelector('[data-component-icon="instance"]') && el.textContent?.includes(value),
             )!,
           { timeout: 8000 },
