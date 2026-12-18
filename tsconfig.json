@@ -1,0 +1,45 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    /* Node runs the server source by stripping its types: only syntax that strips away, and
+       type-only imports spelled as such */
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src",
+    "server",
+    "shared",
+    "tests",
+    "addons/server",
+    "addons/src",
+    "addons/shared",
+    "addons/tests",
+    "addons/emails",
+    "addons/scripts/prod",
+    "cli",
+    "scripts/agent-eval",
+    "scripts/bench",
+    "scripts/bench-canvas",
+    "scripts/local",
+    "scripts/vite"
+  ]
+}

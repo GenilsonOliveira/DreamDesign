@@ -1,0 +1,33 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dream-dev",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:PATH = 'F:\\Dream Design\\.tools\\node-v26.13.1-win-x64;' + $env:PATH; $env:PORT = '4400'; $env:VITE_PORT = '4300'; Set-Location 'F:\\Dream Design\\dream-design'; bun run dev"
+      ],
+      "port": 4300
+    },
+    {
+      "name": "dev",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 4300
+    },
+    {
+      "name": "storybook",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": [
+        "run",
+        "storybook"
+      ],
+      "port": 6006
+    }
+  ]
+}

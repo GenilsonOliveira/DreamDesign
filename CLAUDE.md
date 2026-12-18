@@ -1,0 +1,72 @@
+@.context/INDEX.md
+
+# Dream Design
+
+Dream Design is a fork of Doop (https://github.com/doop-design/doop, AGPL-3.0) that is merging in the
+image-editing engine of PhotoCraft (https://github.com/storytold/photocraft, MIT/Apache-2.0): a
+multiplayer design canvas for humans and AI agents with Photoshop-style manual editing. See
+`docs/dream-design/` for the fork's own decisions. Internal identifiers keep the `doop` spelling
+(`data-doop-*`, `<doop-use>`, `DOOP_ATTR`): they are a file format agents and stored canvases rely on.
+The Layers panel lists every level front first, as Photoshop does (the last element in the markup is
+the first row). User-facing text says "Dream Design". Every design lives on a shareable Canvas (`/c/<id>`) holding Frames - artboards that
+render real HTML in sandboxed iframes. People edit in the browser; AI agents edit through the
+built-in MCP server, streaming designs in live. Everyone sees cursors, presence, frame edits, agent
+status, and an activity feed in realtime over one WebSocket room per canvas.
+
+## Tech stack
+
+The stack is in `.context/TECHSTACK.md`, feature behaviour in `.context/reference/`, and where
+documentation goes in `.context/INDEX.md`.
+
+## First-time setup after clone
+
+```bash
+bun install
+bun run dev   # zero-config: embedded Postgres (pglite), server + web concurrently
+```
+
+To self-host with Docker and Postgres, run `docker compose up`. The app listens on port 4400.
+
+Node must match `.node-version`; the test suite refuses to start on another major. The app is at
+http://localhost:4300 (API on 4400). The preview tools use `dev` in `.claude/launch.json`.
+Use distinct ports for another worktree with
+`PORT=4401 VITE_PORT=4301 bun run dev`.
+Keep a separate data directory for each server. Never start a second server against the same
+`data/pg`. For a seeded app with its own ports and data, use `bun run local up` as described
+in the `local-app` skill.
+
+Always use the `clean-code:typescript` skill when writing or reviewing TypeScript code in this repo.
+
+## Project layout
+
+```
+src/               - React frontend (Vite entry: index.html)
+src/components/ui/ - shadcn-generated UI primitives
+src/pages/         - route-level pages
+src/hooks/         - React hooks
+src/lib/           - client-side utilities
+src/frame-runtime/ - the script every sandboxed frame iframe runs
+server/            - Express backend, WebSocket room, MCP server, better-auth
+server/db/         - drizzle-orm schema (schema.ts, auth-schema.ts) and migrations
+shared/            - types/utilities shared between server and client
+actors/            - optional Durable Actors runtime for canvases (code and SQLite schema)
+workers/           - container images for work run outside the server (gemini/)
+desktop/           - Tauri desktop app wrapper
+desktop/src-tauri/ - Rust side of the desktop app (system webview: Windows)
+desktop/src-tauri-chromium/ - the same Rust sources on Chromium (CEF): the macOS and Linux apps
+android/, ios/     - native mobile apps
+cli/               - the doop CLI (@doop-design/cli)
+vscode-extension/  - Doop for VS Code
+chrome-extension/  - Doop Capture, a Chrome extension
+claude-extension/, chatgpt-plugin/, cursor-plugin/, .cursor-plugin/ - agent app packages
+public/            - static files served as-is, including the embeddable doop-sync.js
+docs/              - longer guides
+release/           - store listing material (Chrome Web Store)
+screenshots/       - mobile screenshots of the app
+.context/          - agent context docs, starting at .context/INDEX.md
+.storybook/        - Storybook config (stories in src/stories/)
+.github/           - CI workflows and shared actions
+.husky/            - git hooks (lint-staged, commitlint)
+scripts/           - repo maintenance scripts
+tests/             - vitest test suite
+```

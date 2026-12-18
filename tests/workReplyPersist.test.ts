@@ -1,0 +1,118 @@
+import { expect, it, vi } from 'vitest'
+import { eq } from 'drizzle-orm'
+import type { AgentTask, TaskFeedback } from '../shared/types.ts'
+import { db } from '../server/db/index.ts'
+import * as t from '../server/db/schema.ts'
+
+/* An agent's answer must survive a restart, and saving it must never undo
+   what the next write says: a feedback row is saved with its reply and then
+   again with its completion, back to back. */
+vi.mock('../server/db/index.ts', async () => {
+  const { migratedPglite } = await import('./support/pgliteSnapshot.ts')
+  const { drizzle } = await import('drizzle-orm/pglite')
+  const schema = await import('../server/db/schema.ts')
+  return { db: drizzle(await migratedPglite(), { schema }) }
+})
+
+const persist = await import('../server/db/persist.ts')
+
+const CANVAS = 'canvas-1'
+
+it('keeps a card’s answer and its model across a reload', async () => {
+  const card: AgentTask = {
+    id: 'card-1',
+    agentName: 'Dream Design',
+    color: '#000',
+    status: 'Make the hero calmer',
+    startedAt: 1,
+    queuedBy: 'Kevin',
+    claimedAt: 2,
+  }
+  persist.saveTask(CANVAS, card)
+  persist.saveTask(CANVAS, {
+    ...card,
+    reply: 'Softened the hero.',
+    ranOn: 'Dream Design (claude-sonnet-5)',
+    endedAt: 3,
+  })
+  await vi.waitFor(async () => {
+    const [row] = await db.select().from(t.tasks).where(eq(t.tasks.id, card.id))
+    expect(row?.endedAt).toBe(3)
+  })
+  const { tasks } = await persist.readTasks(CANVAS)
+  expect(tasks.find((x) => x.id === card.id)).toMatchObject({
+    reply: 'Softened the hero.',
+    ranOn: 'Dream Design (claude-sonnet-5)',
+  })
+})
+
+it('a reply saved just before completion leaves the feedback completed', async () => {
+  const feedback: TaskFeedback = {
+    id: 'fb-1',
+    taskId: 'card-1',
+    canvasId: CANVAS,
+    agentName: 'Dream Design',
+    from: 'Kevin',
+    text: 'Now in blue',
+    at: 4,
+    deliveredAt: 5,
+    claimedBy: 'Dream Design',
+  }
+  persist.saveFeedback(feedback)
+  /* what the end of a run does: the reply, then the completion */
+  persist.saveFeedback({ ...feedback, reply: 'Switched the accent to blue.' })
+  persist.saveFeedback({ ...feedback, reply: 'Switched the accent to blue.', completedAt: 6 })
+  await vi.waitFor(async () => {
+    const [row] = await db.select().from(t.feedback).where(eq(t.feedback.id, feedback.id))
+    expect(row).toMatchObject({ completedAt: 6, reply: 'Switched the accent to blue.' })
+  })
+  const restored = (await persist.readTasks(CANVAS)).feedback.find((f) => f.id === feedback.id)
+  expect(restored).toMatchObject({ completedAt: 6, reply: 'Switched the accent to blue.' })
+  expect(restored?.failedAt).toBeUndefined()
+})
+
+it('deleting a canvas waits for its queued writes, so no row comes back', async () => {
+  const canvasId = 'canvas-gone'
+  const card: AgentTask = {
+    id: 'card-gone',
+    agentName: 'Dream Design',
+    color: '#000',
+    status: 'Make it pop',
+    startedAt: 1,
+    queuedBy: 'Kevin',
+  }
+  const feedback: TaskFeedback = {
+    id: 'fb-gone',
+    taskId: card.id,
+    canvasId,
+    agentName: 'Dream Design',
+    from: 'Kevin',
+    text: 'More pop',
+    at: 2,
+  }
+  /* a run's last writes, then the canvas is deleted in the same tick */
+  persist.saveTask(canvasId, { ...card, reply: 'Popped.' })
+  persist.saveFeedback({ ...feedback, reply: 'Popped more.' })
+  persist.saveFeedback({ ...feedback, reply: 'Popped more.', completedAt: 3 })
+  persist.deleteCanvas(canvasId)
+  await vi.waitFor(async () => {
+    const tasks = await db.select().from(t.tasks).where(eq(t.tasks.canvasId, canvasId))
+    const feedbackRows = await db.select().from(t.feedback).where(eq(t.feedback.canvasId, canvasId))
+    expect([...tasks, ...feedbackRows]).toEqual([])
+  })
+  /* and stays gone once every queued write has had its turn */
+  await persist.settleWrites(() => undefined)
+  expect(await db.select().from(t.feedback).where(eq(t.feedback.canvasId, canvasId))).toEqual([])
+  expect(await db.select().from(t.tasks).where(eq(t.tasks.canvasId, canvasId))).toEqual([])
+})
+
+it('finds the canvases whose agent comment waits for an agent, without opening them', async () => {
+  const row = { snippet: '', fromName: 'Kevin', text: '@Dream make it calmer', at: 1, forAgent: true }
+  await db.insert(t.comments).values([
+    { ...row, id: 'waiting', canvasId: 'canvas-waiting' },
+    { ...row, id: 'taken', canvasId: 'canvas-taken', claimedBy: 'Dream Design' },
+    { ...row, id: 'note', canvasId: 'canvas-note', forAgent: false },
+  ])
+  const ids = ['canvas-waiting', 'canvas-taken', 'canvas-note']
+  expect([...(await persist.canvasesWithWaitingComments(ids))]).toEqual(['canvas-waiting'])
+})

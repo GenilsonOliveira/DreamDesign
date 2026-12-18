@@ -1,0 +1,70 @@
+# Dream Design's image engine: PhotoCraft's editing engine (MIT OR Apache-2.0) behind a small
+# wasm-bindgen API the web app calls. Its own workspace, so the app's Node build never needs Rust.
+[package]
+name = "dream-photo-engine"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+photocraft-engine = { git = "https://github.com/storytold/photocraft", rev = "76fc61a09332c46050de51312809cfc4c8c79d14" }
+photocraft-io = { git = "https://github.com/storytold/photocraft", rev = "76fc61a09332c46050de51312809cfc4c8c79d14" }
+photocraft-format = { git = "https://github.com/storytold/photocraft", rev = "76fc61a09332c46050de51312809cfc4c8c79d14" }
+photocraft-compose = { git = "https://github.com/storytold/photocraft", rev = "76fc61a09332c46050de51312809cfc4c8c79d14" }
+photocraft-codecs = { package = "craft-image-codecs", git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+serde_json = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+getrandom = { version = "0.3", features = ["wasm_js"] }
+
+[workspace]
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 16
+strip = "debuginfo"
+
+[profile.release.package.photocraft-raster]
+opt-level = 3
+[profile.release.package.photocraft-paint]
+opt-level = 3
+[profile.release.package.photocraft-color]
+opt-level = 3
+
+# PhotoCraft builds these from its own craft-libs fork; a git dependency does not inherit its patches.
+[patch.crates-io]
+krilla = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+hayro = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+vello_common = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+vello_cpu = { git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+epaint = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+egui = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+egui-winit = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+egui_glow = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+egui_extras = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+eframe = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "2d57eb587d2aca5d58b965ff48a5a59e435f08cf" }
+winit = { git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
+
+[dev-dependencies]
+photocraft-codecs = { package = "craft-image-codecs", git = "https://github.com/storytold/craft-libs", rev = "78a6d780c5ad30621a2da299da101f49ef006563" }
+

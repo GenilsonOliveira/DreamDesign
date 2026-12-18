@@ -1,0 +1,13 @@
+/** Words the shared primitives in src/components/ui say on their own. */
+export const ui = {
+  confirm: 'Confirm',
+  copyCode: 'copy',
+  showSidebar: 'Show sidebar',
+  doopHome: 'Dream Design home',
+  setUpManually: 'Set up manually',
+  selectedOf: '{count} of {total} selected',
+  errorTitle: 'This couldn’t be shown',
+  errorRetry: 'Retry',
+  selectionOverLimit: ' — {count} at most',
+  selectionCapped: ' — stopped at the limit of {count}',
+} as const

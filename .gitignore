@@ -1,0 +1,39 @@
+node_modules
+dist
+/addons/
+/server/optionalExtensions.ts
+/server/optionalEnv.ts
+/shared/optionalExtensions.ts
+/src/integrations/optionalFormats.ts
+/src/integrations/optionalIntegrations.tsx
+/src/integrations/optionalMessages.ts
+/public/optional/
+/public/*-plugin/
+public/claude-extension
+public/cli
+cli/dist
+data
+data.*/
+desktop/src-tauri/target
+photo-engine/target
+/public/photo-engine/
+desktop/src-tauri/gen
+desktop/src-tauri-chromium/target
+desktop/src-tauri-chromium/gen
+.DS_Store
+.env*
+!.env.example
+
+# .claude/ is committed (skills, slash commands, settings.json define the
+# agent contract for this repo). Only the per-contributor and per-session
+# files are ignored.
+.claude/settings.local.json
+.claude/.current-tool
+chatgpt-plugin/dist/
+
+# the built component catalogue
+storybook-static/
+*storybook.log
+
+# Playwright MCP snapshots, logs and screenshots
+.playwright-mcp/
