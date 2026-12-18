@@ -1,5 +1,9 @@
 # RELEASE - doop
 
+> Dream Design: the GitHub workflows this page describes (release-please, desktop, iOS, Android, CLA, add-ons,
+> CLI, VS Code) were removed from `.github/workflows/`, which keeps only `ci.yml`. The page stays as the record
+> of Doop's pipeline, for restoring a piece from Doop's repository when Dream Design ships it.
+
 ## Versioning (release-please)
 
 `.github/workflows/release-please.yml` runs on every push to `main` and keeps a release PR open

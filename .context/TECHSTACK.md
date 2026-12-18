@@ -132,15 +132,10 @@ One line each; the reference page has the detail.
   - `.github/workflows/ci.yml` runs on PRs and pushes to `main`. It runs `typecheck`, `lint` (oxlint,
     `format:check`, `doc-lint` and `knip`), `build`, four test shards and a separate actor job.
     The `commit-message` job checks the PR title. A new push cancels superseded PR runs.
-  - `.github/dependabot.yml` - weekly updates for Bun, Cargo, Swift, Gradle and GitHub Actions,
+  - `.github/dependabot.yml` - weekly updates for Bun (the web app), Cargo (`photo-engine/`) and GitHub Actions,
     with minor and patch releases grouped by ecosystem.
-  - `.github/workflows/cla.yml` - CLA check (this is an AGPL-3.0 project with CLA-based
-    contribution).
-  - `.github/workflows/publish-cli.yml` - publishes the doop CLI to npm as `@doop-design/cli` on a `cli-v*` tag
-    ([RELEASE.md](RELEASE.md#doop-cli-npm)).
-  - `.github/workflows/desktop.yml` / `desktop-release.yml` - Tauri desktop app CI and installer
-    release (tag `desktop-v*`, universal macOS DMG, Windows NSIS, Linux AppImage/.deb/.rpm,
-    optional Apple signing/notarization).
+  - Dream Design keeps only CI. Doop's release, CLA, desktop, iOS, Android, add-on, CLI and VS Code workflows
+    were removed; [RELEASE.md](RELEASE.md) describes Doop's pipeline as it was, for whoever restores a piece.
 
 ## 10. Infrastructure and Deployment
 

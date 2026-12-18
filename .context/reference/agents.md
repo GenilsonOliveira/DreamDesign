@@ -287,7 +287,7 @@ page: [INDEX.md](INDEX.md).
   `userAgent` (`agentKeys.embedSessionAgent`), which `deleteAgentKey` deletes with the key. The cookie is Secure, so a
   self-hosted server on plain http (not localhost) cannot sign the view in; the tab says so. Codes and tickets are in
   memory (one process). Built by `scripts/build-vscode-extension.mjs` (`--vsix` packs it), published on a `vscode-v*`
-  tag by `.github/workflows/vscode-extension.yml`. Tests: `editorConnect.test.ts`, `editorConnect.server.test.ts`,
+  tag by Doop's `vscode-extension.yml` workflow (not kept in Dream Design). Tests: `editorConnect.test.ts`, `editorConnect.server.test.ts`,
   `vscodeToml.fast.test.ts`.
 
 - Agent API (`server/agentApi.ts`, mounted at `/api/v1` ahead of the session gate): frames as files over
